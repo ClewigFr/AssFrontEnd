@@ -13,6 +13,7 @@ COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts --no-audit --no-fund
 # Only what the build reads (not tests, e2e, docs, CI or nginx.conf)
 COPY vite.config.js index.html ./
+COPY en en
 COPY public public
 COPY src src
 # Build settings last: changing SITE_URL rebuilds the site, not the dependencies.

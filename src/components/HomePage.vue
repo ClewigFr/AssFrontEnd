@@ -7,6 +7,11 @@
       </span>
       <nav>
         <a
+          href="/en/"
+          hreflang="en"
+          lang="en"
+        >English</a>
+        <a
           href="https://github.com/ClewigFr"
           target="_blank"
           rel="noopener"

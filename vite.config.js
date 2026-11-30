@@ -16,19 +16,27 @@ if (!backendUrl) throw new Error('Set BACKEND_URL for a production build, e.g. B
 const siteUrl = (process.env.SITE_URL || '').replace(/\/+$/, '')
 
 // Pages worth indexing; the legal ones only exist on instances that publish them.
-const SITEMAP_PATHS = ['/', '/register', '/login', '/legal', '/privacy', '/terms']
+const SITEMAP_PATHS = ['/', '/en/', '/register', '/login', '/legal', '/privacy', '/terms']
 
 // og:url, og:image, twitter:image (they must be absolute) and sitemap.xml, from SITE_URL
 function seo() {
   return {
     name: 'seo',
-    transformIndexHtml(html) {
+    transformIndexHtml(html, ctx) {
+      // The English page (en/index.html) is static HTML: it shows the real API address
+      html = html.replaceAll('__ASS_ENDPOINT__', backendUrl)
       if (!siteUrl) return html
-      return html.replace('</head>', `    <meta property="og:url" content="${siteUrl}/">
+      const path = ctx.path.startsWith('/en/') ? '/en/' : '/'
+      // The French app's canonical is set per route by the router; the English page is a single page
+      const canonical = path === '/en/' ? `\n    <link rel="canonical" href="${siteUrl}/en/">` : ''
+      return html.replace('</head>', `    <meta property="og:url" content="${siteUrl}${path}">
     <meta property="og:image" content="${siteUrl}/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:image" content="${siteUrl}/og-image.png">
+    <link rel="alternate" hreflang="fr" href="${siteUrl}/">
+    <link rel="alternate" hreflang="en" href="${siteUrl}/en/">
+    <link rel="alternate" hreflang="x-default" href="${siteUrl}/en/">${canonical}
   </head>`)
     },
     generateBundle() {
@@ -72,6 +80,15 @@ function precompress() {
 
 export default defineConfig({
   plugins: [vue(), seo(), precompress()],
+  build: {
+    // The French app, and the English landing page as plain static HTML (indexable without JS)
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        en: fileURLToPath(new URL('./en/index.html', import.meta.url))
+      }
+    }
+  },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) }
   },
