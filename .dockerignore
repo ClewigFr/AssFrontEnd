@@ -1,5 +1,18 @@
+# Only package*.json, vite.config.js, index.html, public/, src/ and nginx.conf are copied;
+# this keeps the build context small (it's uploaded on every build) and local leftovers out.
 node_modules
 dist
 .git
+.github
+.claude
+.idea
+.vscode
+e2e
+test
+playwright-report
+test-results
+legal.example
+static
 *.md
 *.code-workspace
+.DS_Store
