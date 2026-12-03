@@ -36,6 +36,8 @@ The dashboard calls the AssBackend API. Its base URL is fixed when the app is bu
 - **Prod** (`npm run build`): set `BACKEND_URL=https://your-api.example.com`. It's required: the build fails without it.
 - Optionally set `SITE_URL=https://your-dashboard.example.com`, the dashboard's public address: the build then adds absolute link-preview tags (`og:url`, `og:image`), a canonical link per public page, `sitemap.xml` and a `robots.txt` pointing to it.
 
+The build also renders the public pages (`/`, the legal pages it publishes, and the login, sign-up and forgotten-password forms, noindex) into their own HTML file, with their title, description and content, so search engines read them without running JavaScript (`build/prerender.js`, which reads the backend's `GET /limits` and `GET /versions` and gives up on them after 5 seconds). The other routes get `app.html`, the app's page without content. nginx serves `/privacy` from `privacy.html` (`nginx.conf`); any other static server must do the same (`vite preview` does).
+
 The backend must list this dashboard's origin in its `CORS_ORIGINS` setting, or the browser blocks every request.
 
 ## Commands
@@ -86,7 +88,7 @@ The CSP also allows scripts and frames from `https://challenges.cloudflare.com`,
 - `src/components/HomePage.vue`: the public presentation of the service at `/` (what the library does, its anonymity, how to integrate it, and the free limits and retention, read from the backend's `GET /limits`), with sign-up and login links, or a link to the dashboard when logged in. Keep its Gradle version in step with the library's latest tag.
 - `src/components/AppsPage.vue`: "Mes applications". Lists your applications and creates new ones; each shows its UUID, the value to pass to the Android library's `AssConfig(appId = …)`.
 - `src/components/AppDetail.vue`: one application, in two tabs (`?tab=stats|config` in the URL). **Statistiques** shows its stats. **Configuration** has its UUID, its pages (add or delete; each page's UUID is what `logScreen` takes; CSV import and export, see below) and the button that deletes it. An application without pages opens on Configuration.
-- `src/components/ForgotPassword.vue` and `ResetPassword.vue`: "Mot de passe oublié ?" from the login page asks for the email, the backend emails a link to `/reset?token=…`, valid an hour and usable once, where the new password is chosen. Both pages work logged out (`PUBLIC_ROUTES` in `src/router/index.js`).
+- `src/components/ForgotPassword.vue` and `ResetPassword.vue`: "Mot de passe oublié ?" from the login page asks for the email, the backend emails a link to `/reset?token=…`, valid an hour and usable once, where the new password is chosen. Both pages work logged out (`PUBLIC_ROUTES` in `src/router/routes.js`).
 - `src/components/LegalPage.vue` and `src/legal.js`: the legal notice, privacy policy and terms (`/legal`, `/privacy`, `/terms`), linked from the home page, the sign-up form and the footer. Their text belongs to each instance, see [Legal pages](#legal-pages).
 - `src/components/AccountPage.vue`: "Mon compte" (`/account`, linked in the top bar). Shows the account's usage against its quotas (applications, pages per application, views this month), opts in or out of the monthly summary email, changes the password (other devices are signed out) and deletes the account with everything in it, after asking for the password.
 - `src/quota.js`: quota helpers (`test/quota.test.js`). Once the month's views reach the limit, `App.vue` shows an alert on every page; the views are still recorded. Creating an application or a page beyond the limits is disabled, and the backend's `403` is explained.
@@ -95,6 +97,7 @@ The CSP also allows scripts and frames from `https://challenges.cloudflare.com`,
 - Stats: a click on a page shows its own stats (`?page=<id>`); the chart has the previous period as a dashed line; **CSV** buttons export the slots and the pages table (`slotsCsvRows`, `pagesCsvRows` in `src/stats.js`).
 - `src/components/Stats.vue`: the stats of one application. It has a Jour / Semaine / Mois / Année selector with ◀ ▶ to move between periods, cards for views, sessions, pages per session, average duration and bounce rate (each with its change versus the previous period), an activity chart, and a pages table with each page's share of traffic. Loaded on demand, with the application page. Periods already loaded are reused while the page is open (the current one for a minute). For periods older than the backend's retention (90 days by default), only views are kept: session figures show `—` or cover only the recent part, and a note explains it (`detailFrom` in the stats response).
 - `vite.config.js`: the build and dev server settings, and where `BACKEND_URL` is read.
+- `src/router/routes.js`: the routes, with each page's title, description and noindex (`meta`), set by the router in the browser (`applyHead`) and written into the pages rendered at build time by `build/prerender.js` and `src/prerender.js` (`test/prerender.test.js`). Those pages are rendered outside the browser: their components must not read `window` or `document` before being mounted, and load their data in a method that `serverPrefetch` also calls.
 
 ## Legal pages
 
@@ -107,7 +110,7 @@ The legal notice, privacy policy and terms name whoever runs the instance, so th
 
 Without `pages.json` the pages and every link to them are hidden, so an instance never shows someone else's legal notice. An instance open to the public in France or the EU must publish them. The templates are examples, not legal advice: each operator is responsible for their own texts.
 
-With Docker, either build with `public/legal/` in place (it is copied into the image), or mount it at run time: `-v ./legal:/usr/share/nginx/html/legal:ro`.
+With Docker, either build with `public/legal/` in place (it is copied into the image), or mount it at run time: `-v ./legal:/usr/share/nginx/html/legal:ro`. Only pages built in are rendered for search engines and listed in `sitemap.xml`; mounted ones are shown by the app once its JavaScript runs.
 
 ## Importing and exporting pages (CSV)
 

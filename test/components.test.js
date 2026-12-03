@@ -253,7 +253,7 @@ describe('HomePage', () => {
     api.get.mockRejectedValue(httpError(401))
     const wrapper = mount(HomePage, { global: { stubs: ['router-link'] } })
     await flushPromises()
-    expect(wrapper.text()).toContain('com.github.ClewigFr.AssAndroid:assLib:0.5.1')
+    expect(wrapper.text()).toContain('com.github.ClewigFr.AssAndroid:assLib:0.6.1')
     expect(wrapper.find('.ai a').attributes('href')).toContain('AssAndroid')
 
     const ios = wrapper.findAll('[role=tab]').find(tab => tab.text() === 'iOS')
@@ -284,6 +284,6 @@ describe('HomePage', () => {
       : Promise.reject(httpError(401)))
     const wrapper = mount(HomePage, { global: { stubs: ['router-link'] } })
     await flushPromises()
-    expect(wrapper.text()).toContain('com.github.ClewigFr.AssAndroid:assLib:0.5.1')
+    expect(wrapper.text()).toContain('com.github.ClewigFr.AssAndroid:assLib:0.6.1')
   })
 })

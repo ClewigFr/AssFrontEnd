@@ -451,7 +451,7 @@ export default {
     return {
       // Shown in the Gradle and Swift package snippets: the latest release of each library, from the
       // backend's GET /versions; these are only used until it answers, or if it doesn't know them
-      versions: { android: '0.5.1', ios: '0.5.0' },
+      versions: { android: '0.6.1', ios: '0.5.0' },
       limits: null,
       platform: 'android',
       platforms: [{ id: 'android', label: 'Android' }, { id: 'ios', label: 'iOS' }],
@@ -468,14 +468,18 @@ export default {
       return this.platform === 'ios' ? 'https://github.com/ClewigFr/AssIOS' : 'https://github.com/ClewigFr/AssAndroid'
     }
   },
-  mounted () {
-    // Only changes the buttons: the page itself is public
-    api.get('limits').then(limits => { this.limits = limits }).catch(() => {})
-    api.get('versions').then(latest => {
-      for (const p of ['android', 'ios']) if (latest?.[p]) this.versions[p] = latest[p]
-    }).catch(() => {})
-  },
+  // At build time, the page rendered for search engines (src/prerender.js) waits for these too
+  serverPrefetch () { return this.load() },
+  mounted () { this.load() },
   methods: {
+    load () {
+      return Promise.all([
+        api.get('limits').then(limits => { this.limits = limits }).catch(() => {}),
+        api.get('versions').then(latest => {
+          for (const p of ['android', 'ios']) if (latest?.[p]) this.versions[p] = latest[p]
+        }).catch(() => {})
+      ])
+    },
     // 0 means no limit
     count (n) { return n > 0 ? formatCount(n) : 'Illimité' },
     scrollTo (id) {

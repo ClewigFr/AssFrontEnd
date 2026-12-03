@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Search engines
+- The public pages are rendered at build time into their own HTML file (`build/prerender.js`): the home page, the legal pages the build publishes and the login, sign-up and forgotten-password forms arrive with their content, title, description and canonical link, instead of an empty `<div id="app">` that made each of them look like an empty copy of the home page (Bing: « known but not indexed »). The app is mounted over them once its code is loaded.
+- Each page has its own title and description (`meta` in `src/router/routes.js`), also in the browser; the forms, the token pages and the 404 page are `noindex`; the `hreflang` alternates are only on the home page.
+- The sitemap lists the home page, `/en/` and the legal pages built in, no longer the login and sign-up forms.
+- nginx serves `/privacy` from `privacy.html`, and the app's other routes and the 404s from `app.html`.
+- The home page's built-in Android version (used until `GET /versions` answers, or when the build can't reach it) is 0.6.1.
+
 ### Eco-design
 - The activity chart is plain SVG (`ActivityChart.vue`) instead of ApexCharts: the stats page loads 10 kB of JavaScript instead of 290 kB (gzipped), and follows the light or dark theme through CSS.
 - Periods already loaded are reused while the stats page is open (the current one for a minute).

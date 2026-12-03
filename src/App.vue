@@ -79,7 +79,7 @@ import AssLogo from '@/components/AssLogo.vue'
 import { api } from '@/api'
 import { legal } from '@/legal'
 import { viewsAlert } from '@/quota'
-import { PUBLIC_ROUTES } from '@/router'
+import { PUBLIC_ROUTES } from '@/router/routes'
 
 export default {
   name: 'App',

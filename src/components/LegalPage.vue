@@ -75,6 +75,8 @@ export default {
   watch: {
     page () { this.load() }
   },
+  // At build time, the page rendered for search engines (src/prerender.js) waits for the text
+  serverPrefetch () { return this.load() },
   mounted () { this.load() },
   methods: {
     async load () {

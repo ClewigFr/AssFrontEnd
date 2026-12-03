@@ -21,18 +21,9 @@
 import AssLogo from '@/components/AssLogo.vue'
 
 // Shown for unknown paths. nginx already answers them with a 404 status (see nginx.conf);
-// the noindex covers the case where a crawler lands here through the app's own navigation.
+// the router adds a noindex (route meta) for a crawler that lands here through the app's navigation.
 export default {
   name: 'NotFound',
-  components: { AssLogo },
-  mounted () {
-    this.robots = document.createElement('meta')
-    this.robots.name = 'robots'
-    this.robots.content = 'noindex'
-    document.head.appendChild(this.robots)
-  },
-  unmounted () {
-    this.robots?.remove()
-  }
+  components: { AssLogo }
 }
 </script>

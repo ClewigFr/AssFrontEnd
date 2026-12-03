@@ -13,8 +13,10 @@
     <meta property="og:title" content="Analytics anonymes pour apps Android et iOS">
     <meta property="og:description" content="Statistiques d'écrans pour apps Android et iOS, anonymes par conception. Sans identifiant d'appareil, sans dépendance, open source.">
     <meta name="twitter:card" content="summary_large_image">
-    <!-- With SITE_URL set at build time, vite.config.js adds og:url, og:image and twitter:image here
-         (absolute URLs) and writes sitemap.xml; the router sets the canonical link of each page. -->
+    <!-- The template of every page: build/prerender.js writes each public page's title, description,
+         canonical link and content from src/router/routes.js (this title and description are the
+         home page's). With SITE_URL set at build time, vite.config.js adds og:url, og:image and
+         twitter:image here (absolute URLs) and writes sitemap.xml. -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
